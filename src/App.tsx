@@ -3,7 +3,7 @@ import { createEffect, createResource, createSignal } from 'solid-js'
 import Layout from './Layout.tsx'
 import { isAbortError } from './lib/abort.ts'
 import type { DataSet } from './lib/dataset.ts'
-import { createDataSetLoader, listDataSets } from './lib/dataset.ts'
+import { createDataSetLoader, listDataSets, listLocalDataSets, usesLocalFiles } from './lib/dataset.ts'
 import type { SubmittedSearch } from './lib/search.ts'
 import { searchAll, searchDataSet } from './lib/searchScan.ts'
 import Page from './Page.tsx'
@@ -14,7 +14,9 @@ function toError(error: unknown): Error {
 
 export default function App(): JSX.Element {
   const [selectedIndex, setSelectedIndex] = createSignal(0)
-  const [entries] = createResource(() => listDataSets())
+  const [entries] = createResource(() =>
+    usesLocalFiles(import.meta.env.DEV, location.search) ? listLocalDataSets() : listDataSets(),
+  )
   const entryList = () => (entries.state === 'ready' ? entries() : [])
 
   const load = createDataSetLoader()

@@ -1,5 +1,7 @@
 # official Node image (github.com/nodejs/docker-node, 24/bookworm-slim), pinned by digest
 FROM docker.io/library/node:24-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8
+# git for the editor's Source Control and commits; pushing happens on the host (no credentials in the container)
+RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
 RUN npm install -g pnpm@11.25.0
 WORKDIR /app
 # owned by node so the node_modules volume is created writable for the non-root user

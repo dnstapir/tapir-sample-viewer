@@ -21,7 +21,7 @@ Dependency code (Vite, Vitest, Biome and their dependencies) runs wherever you r
 
 ### On the host
 
-- Run git on the host only; git is not installed in the container.
+- Push and pull on the host. The container has git (Source Control, diff, commit) but no git credentials, as long as the settings above are kept.
 - Keep the SSH agent empty (`ssh-add -l`). Keys in the agent are reachable from every open Dev Container. This project uses HTTPS remotes and needs no SSH keys.
 - The dev server and preview are published on `127.0.0.1` only. Do not change the ports in `compose.yaml` to `0.0.0.0`.
 
@@ -49,7 +49,7 @@ Choose one. `docker compose` and `podman compose` are interchangeable. The conta
 - Scripts: `<script>` in the editor's terminal.
 - Security: if needed, adjust the user settings in your IDE for higher security (see [Security](#security)).
 
-> **Note:** git is not installed in the container. Run git on the host (a terminal or an editor window outside the container).
+> **Note:** git is installed in the container, so Source Control shows changes and can commit. With *Copy Git Config* off, set your name and email once for this repository (in the container: `git config user.name "…"` and `git config user.email "…"`; stored in `.git/config`). Push and pull on the host.
 
 ### 2. Docker, editor on the host
 
@@ -71,7 +71,8 @@ Choose one. `docker compose` and `podman compose` are interchangeable. The conta
 ## Viewing the project locally
 
 - Requirements: Docker or Podman.
-- Start: `docker compose up -d`, then open http://localhost:5173 (lists the sample files in `src/parquets/`). Stop: `docker compose down`.
+- Start: `docker compose up -d`, then open http://localhost:5173 (lists the files on the server). Stop: `docker compose down`.
+- Local sample files in `src/parquets/` instead of the server: open http://localhost:5173/?source=local. Works the same in all three setups; the production build ignores the parameter.
 - Production build with the server files: `docker compose exec dev pnpm build`, then `docker compose exec dev pnpm preview --host 0.0.0.0` and open http://localhost:4173.
 
 ## Scripts
@@ -105,7 +106,7 @@ Run `pnpm format`, then `pnpm check`.
 
 ## Data
 
-The app loads `index.json` and the parquet files from `https://public.test.dnstapir.se/parquet-samples/`, through `src/lib/dataset.ts`. The dev server lists the files in `src/parquets/` instead (PLAN.md D18); the tests use them too.
+The app loads `index.json` and the parquet files from `https://public.test.dnstapir.se/parquet-samples/`, through `src/lib/dataset.ts`. The dev server does too; opened with `?source=local` it lists the files in `src/parquets/` instead (PLAN.md D18). The tests use the local files.
 
 Files must be **SNAPPY**-compressed (the pyarrow default) or uncompressed. Other codecs (ZSTD, GZIP, Brotli, LZ4) fail with "parquet unsupported compression codec".
 

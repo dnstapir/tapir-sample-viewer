@@ -29,7 +29,7 @@ Three ways to develop: Dev Container, Docker with the editor on the host, or Nod
 
 - Prefer the container: it pins Node 24 and pnpm 11.25.0, the same as CI. Start with `docker compose up -d` (dev server on http://localhost:5173), run scripts with `docker compose exec dev pnpm <script>`, or `pnpm <script>` in a Dev Container terminal.
 - On the host, `pnpm <script>` also works: pnpm switches to 11.25.0 via `packageManager`; Node must be 24.
-- Run git on the host; git is not installed in the container.
+- git is installed in the container (status, diff, commit) but has no credentials there: push and pull on the host.
 - Ask before changing `compose.yaml` or `.devcontainer/` (`Containerfile`, `devcontainer.json`); keep Node/pnpm versions in step with `check.yaml`, `deploy.yaml` and `packageManager`. The base image is pinned by digest: update the tag and digest together (`docker buildx imagetools inspect docker.io/library/node:<tag>`, the top `Digest`), then rebuild and run `check`.
 
 ## Commands
@@ -58,7 +58,7 @@ A task is done when `format` and `check` pass. CI (`check.yaml`) runs the same s
 - **TypeScript 7** upgrade is a separate step after the Biome switch (PLAN.md D13).
 - **All UI text in English.**
 - **Accessibility is a legal requirement** (EU: EN 301 549 / WCAG 2.1 AA; build to WCAG 2.2 AA). Follow PLAN.md section 4.3 for every component.
-- **All parquet file access goes through `src/lib/dataset.ts`** (`index.json` and files from `https://public.test.dnstapir.se/parquet-samples/`, PLAN.md D11).
+- **All parquet file access goes through `src/lib/dataset.ts`** (`index.json` and files from `https://public.test.dnstapir.se/parquet-samples/`, PLAN.md D11). The dev server uses `src/parquets/` only when the page is opened with `?source=local` (D18).
 
 ## Architecture (target)
 
