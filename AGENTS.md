@@ -23,20 +23,31 @@ These project rules refine the user's global instructions.
 - No first-person self-reference in responses; state results directly.
 - Respond in the user's language (Swedish). Code, comments, docs and UI text are in English.
 
-## Commands (pnpm)
+## Local environment
 
-```bash
-pnpm install
-pnpm dev         # Vite dev server
-pnpm build       # typecheck + production build to dist/
-pnpm preview     # serve dist/
-pnpm lint        # biome lint
-pnpm format      # biome: format + organize imports (writes files)
-pnpm test        # vitest run
-pnpm typecheck   # tsc --noEmit
+Three ways to develop: Dev Container, Docker with the editor on the host, or Node 24 + pnpm on the host ([INFO.md](INFO.md), PLAN.md D19). `podman compose` = `docker compose`.
+
+- Prefer the container: it pins Node 24 and pnpm 11.25.0, the same as CI. Start with `docker compose up -d` (dev server on http://localhost:5173), run scripts with `docker compose exec dev pnpm <script>`, or `pnpm <script>` in a Dev Container terminal.
+- On the host, `pnpm <script>` also works: pnpm switches to 11.25.0 via `packageManager`; Node must be 24.
+- Run git on the host; git is not installed in the container.
+- Ask before changing `compose.yaml` or `.devcontainer/` (`Containerfile`, `devcontainer.json`); keep Node/pnpm versions in step with `check.yaml`, `deploy.yaml` and `packageManager`. The base image is pinned by digest: update the tag and digest together (`docker buildx imagetools inspect docker.io/library/node:<tag>`, the top `Digest`), then rebuild and run `check`.
+
+## Commands
+
+Run as `pnpm <script>` (in the container: `docker compose exec dev pnpm <script>`):
+
+```
+build       # typecheck + production build to dist/
+preview     # serve dist/ on http://localhost:4173 (in the container: add --host 0.0.0.0)
+lint        # biome lint
+lint:fix    # biome lint, safe fixes
+format      # biome format + organize imports (writes files)
+test        # vitest run
+typecheck   # tsc
+check       # audit --prod, biome ci, typecheck, tests (same as CI)
 ```
 
-Run `pnpm format`, `pnpm lint`, `pnpm typecheck` and `pnpm test` before considering a task done. CI (`check.yaml`) runs `pnpm audit --prod` (blocking) and `pnpm audit --dev` (warning only), `biome ci` (lint + format check), typecheck and tests on every push and on pull requests to `main`, and fails on unformatted code.
+A task is done when `format` and `check` pass. CI (`check.yaml`) runs the same steps, plus `pnpm audit --dev` as a warning, on every push and on pull requests to `main`.
 
 ## Hard rules
 
@@ -64,7 +75,7 @@ src/
   lib/                 # pure TS: format, layout, grid, json, dataset, parquetDataFrame,
                        #          search, searchScan, filteredDataFrame, concatDataFrame, abort,
                        #          columnWidths, viewport, dataframe, sortableDataFrame, stringify
-  parquets/            # sample .parquet files for tests (the app loads files from the server)
+  parquets/            # sample .parquet files for tests and the dev server (D18); production loads from the server
 public/                # TAPIR logos
 test/                  # vitest
 ```
@@ -106,7 +117,7 @@ Biome (`biome.json`, PLAN.md D12) lints and formats `.ts`, `.tsx`, `.js`, `.json
 - Vitest, tests in `test/*.test.ts`, environment `node` (set in `vite.config.ts`). Unit-test everything in `src/lib/` using the sample files in `src/parquets/`.
 - `test/samples.ts` (`loadSamples()`) reads the sample files' metadata from disk. It copies bytes into the current realm's `ArrayBuffer`, because under jsdom hyparquet's `instanceof ArrayBuffer` check rejects Node's buffers. Number formatting with `toLocaleString` is locale-dependent; build expected strings with `toLocaleString()` in tests.
 - Search: one test per row of the PLAN.md 4.2 example table, plus edge cases.
-- Component tests: `test/*.test.tsx` with `@solidjs/testing-library`; put `// @vitest-environment jsdom` on the first line. Query by role and accessible name. `test/a11y.test.tsx` runs axe-core on the main UI states; add new states there. Colour contrast and scrollable-region rules need a real browser: also run axe in the browser (inject `node_modules/axe-core/axe.min.js`) after UI changes.
+- Component tests: `test/*.test.tsx` with `@solidjs/testing-library`; put `// @vitest-environment jsdom` on the first line. Query by role and accessible name. `test/a11y.test.tsx` runs axe-core on the main UI states; add new states there. Colour contrast and scrollable-region rules need a real browser: also run axe in the browser after UI changes (inject `node_modules/axe-core/axe.min.js`; in the container: `docker compose exec dev cat node_modules/axe-core/axe.min.js`).
 - Avoid test file names that differ only in case (`Json.test.tsx` vs `json.test.ts`); macOS is case-insensitive and the TypeScript project service rejects the pair.
 
 ## Deployment
