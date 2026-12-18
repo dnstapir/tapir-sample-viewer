@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "ask": [
+      "Bash(git push *)",
+      "Bash(git reset *)",
+      "Bash(git rebase *)",
+      "Bash(git clean *)",
+      "Bash(git branch -D *)",
+      "Bash(git rm *)",
+      "Bash(git mv *)",
+      "Bash(rm *)",
+      "Bash(mv *)",
+      "Bash(pnpm add *)",
+      "Bash(pnpm update *)",
+      "Bash(pnpm up *)",
+      "Bash(pnpm remove *)",
+      "Bash(docker compose exec dev pnpm add *)",
+      "Bash(docker compose exec dev pnpm update *)",
+      "Bash(docker compose exec dev pnpm up *)",
+      "Bash(docker compose exec dev pnpm remove *)",
+      "Edit(pnpm-lock.yaml)",
+      "Edit(pnpm-workspace.yaml)",
+      "Edit(compose.yaml)",
+      "Edit(.devcontainer/**)"
+    ]
+  }
+}
