@@ -1,0 +1,10 @@
+{
+  "name": "tapir-hyparquet-solid",
+  "dockerComposeFile": "../compose.yaml",
+  "service": "dev",
+  "workspaceFolder": "/app",
+  "remoteUser": "node",
+  "customizations": {
+    "vscode": { "extensions": ["biomejs.biome"] }
+  }
+}

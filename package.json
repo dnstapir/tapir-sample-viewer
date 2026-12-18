@@ -5,13 +5,15 @@
   "description": "DNS Tapir parquet viewer built with SolidJS and hyparquet",
   "license": "MIT",
   "type": "module",
+  "packageManager": "pnpm@11.25.0",
   "scripts": {
-    "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview",
+    "check": "pnpm audit --prod && biome ci && pnpm typecheck && pnpm test",
+    "dev": "vite",
+    "format": "biome check --write --linter-enabled=false",
     "lint": "biome lint",
     "lint:fix": "biome lint --write",
-    "format": "biome check --write --linter-enabled=false",
+    "preview": "vite preview --strictPort",
     "test": "vitest run --dir test",
     "typecheck": "tsc"
   },

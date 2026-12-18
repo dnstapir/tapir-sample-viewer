@@ -35,6 +35,30 @@ export async function listDataSets(signal?: AbortSignal): Promise<DataSetEntry[]
   return files.map(name => ({ name, url: new URL(name, baseUrl).href })).sort((a, b) => a.name.localeCompare(b.name))
 }
 
+// Local development only: the files in src/parquets/, served by the Vite dev server.
+// The DEV check keeps the sample files out of the production build.
+const localParquetUrls = import.meta.env.DEV
+  ? import.meta.glob<string>('../parquets/*.parquet', { query: '?url', import: 'default' })
+  : {}
+
+export async function listLocalDataSets(): Promise<DataSetEntry[]> {
+  const entries = await Promise.all(
+    Object.entries(localParquetUrls).map(async ([path, url]) => ({
+      name: path.split('/').pop() ?? path,
+      url: await url(),
+    })),
+  )
+  return entries.sort((a, b) => a.name.localeCompare(b.name))
+}
+
+// The dev server reads the server unless the page URL has ?source=local; production always reads the server.
+export function usesLocalFiles(dev: boolean, search: string): boolean {
+  if (!dev) return false
+  const source = new URLSearchParams(search).get('source') || 'remote'
+  if (source !== 'local' && source !== 'remote') throw new Error('Invalid ?source= value: use "local" or "remote"')
+  return source === 'local'
+}
+
 export async function loadDataSet({ name, url }: DataSetEntry): Promise<DataSet> {
   const file = cachedAsyncBuffer(await asyncBufferFromUrl({ url }))
   const metadata = await parquetMetadataAsync(file)
