@@ -1,7 +1,13 @@
 import { asyncBufferFromFile } from 'hyparquet/src/node.js'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import type { DataSet } from '../src/lib/dataset.ts'
-import { createDataSetLoader, listDataSets, loadDataSet } from '../src/lib/dataset.ts'
+import {
+  createDataSetLoader,
+  listDataSets,
+  listLocalDataSets,
+  loadDataSet,
+  usesLocalFiles,
+} from '../src/lib/dataset.ts'
 import type { Sample } from './samples.ts'
 import { loadSamples } from './samples.ts'
 
@@ -48,6 +54,22 @@ describe('dataset', () => {
   })
   afterEach(() => {
     vi.unstubAllGlobals()
+  })
+
+  it('lists the local sample files, sorted by name', async () => {
+    const entries = await listLocalDataSets()
+    expect(entries.map(e => e.name)).toEqual(samples.map(s => s.name).sort())
+    for (const { name, url } of entries) expect(url).toContain(`/src/parquets/${name}`)
+  })
+
+  it('uses local files only in dev with ?source=local', () => {
+    expect(usesLocalFiles(true, '')).toBe(false)
+    expect(usesLocalFiles(true, '?source=')).toBe(false)
+    expect(usesLocalFiles(true, '?source=local')).toBe(true)
+    expect(usesLocalFiles(true, '?source=remote')).toBe(false)
+    expect(usesLocalFiles(true, '?lens=table&source=local')).toBe(true)
+    expect(usesLocalFiles(false, '?source=local')).toBe(false)
+    expect(() => usesLocalFiles(true, '?source=https://example.com/')).toThrow('Invalid ?source= value')
   })
 
   it('lists the files in index.json, sorted by name, under the base URL', async () => {

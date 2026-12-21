@@ -18,7 +18,7 @@ function matching(query: string, names: string[], options: Partial<SearchOptions
   return names.filter(name => matches(domain(name)))
 }
 
-describe('parseSearch – Domain mode (PLAN.md 4.2 table)', () => {
+describe('parseSearch – Domain mode (docs/search.md table)', () => {
   const names = ['svt.se', 'svtplay.se', 'www.svt.se', 'a.www.svt.se', 'api.svt.se', 'svt.com', 'svt.example.com']
 
   it('svt: label1 contains "svt"', () => {
